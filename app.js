@@ -46,7 +46,7 @@ const activities=[
 let lang='en';try{lang=localStorage.getItem('aseel-language')==='ar'?'ar':'en'}catch{}
 let currentFilter='all',activeProject=null;
 const tr=k=>translations[lang][k];const loc=v=>typeof v==='string'?v:v[lang];const asset=n=>'assets/'+n+'.webp';
-function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=tr(el.dataset.t)});$('#language').innerHTML=lang==='en'?'العربية <span>↗</span>':'English <span>↗</span>';$('#language').setAttribute('aria-label',lang==='en'?'التبديل إلى العربية':'Switch to English');document.querySelectorAll('[data-close]').forEach(b=>b.setAttribute('aria-label',tr('close')));document.querySelector('nav').setAttribute('aria-label',lang==='en'?'Main navigation':'التنقل الرئيسي');document.querySelector('.filter-tabs').setAttribute('aria-label',lang==='en'?'Certificate categories':'تصنيفات الشهادات');
+function render(){$('#badge').setAttribute('aria-label',tr('badgeLabel'));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=tr(el.dataset.t)});$('#language').innerHTML=lang==='en'?'العربية <span>↗</span>':'English <span>↗</span>';$('#language').setAttribute('aria-label',lang==='en'?'التبديل إلى العربية':'Switch to English');document.querySelectorAll('[data-close]').forEach(b=>b.setAttribute('aria-label',tr('close')));document.querySelector('nav').setAttribute('aria-label',lang==='en'?'Main navigation':'التنقل الرئيسي');document.querySelector('.filter-tabs').setAttribute('aria-label',lang==='en'?'Certificate categories':'تصنيفات الشهادات');
 $('#featured').innerHTML=projects.slice(0,2).map(p=>`<article class="project-card ${p.id==='trusttera'?'trustera-card':''}"><button class="project-cover" data-project="${p.id}" aria-label="${tr('view')} ${p.title}">${p.id==='trusttera'?trusteraCover():`<img src="${asset(p.cover)}" alt="${p.title} ${lang==='en'?'interface design':'تصميم الواجهات'}" loading="lazy">`}<span class="cover-arrow">↗</span></button><div class="project-meta"><h3>${p.title}</h3><span>${p.id==='trusttera'?loc(p.status):tr('concept')}</span></div><p>${loc(p.subtitle)}</p><button class="project-open" data-project="${p.id}">${tr('view')}</button></article>`).join('');
 $('#otherProjects').innerHTML=projects.slice(2).map((p,i)=>`<button class="project-row" data-project="${p.id}"><span class="index">0${i+3}</span><strong>${p.title}</strong><span class="category">${p.category}</span><span class="row-arrow">↗</span></button>`).join('');
 $('#skillsGrid').innerHTML=skills.map((s,i)=>`<div class="skill-group"><span>0${i+1} /</span><h4>${s[lang][0]}</h4><p>${s[lang][1]}</p></div>`).join('');
@@ -61,6 +61,8 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-project]')
 for(const dialog of document.querySelectorAll('dialog')){dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})}
 $('#projectDialog').addEventListener('close',()=>{activeProject=null});
 document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));
+Object.assign(translations.en,{badgeBack:'A curious mind.<br>A creative approach.',badgeHint:'Tap the card to flip ↻',badgeReturn:'Tap to turn back ↻',badgeLabel:'Flip profile card'});
+Object.assign(translations.ar,{badgeBack:'عقل فضولي.<br>وأفكار بروح إبداعية.',badgeHint:'اضغطي على البطاقة لقلبها ↻',badgeReturn:'اضغطي للرجوع ↻',badgeLabel:'قلب البطاقة الشخصية'});
 render();
 
 
@@ -87,3 +89,20 @@ function renderTrustera(p){
  <section><span class="trustera-kicker">04 / ${t('AT THE EXHIBITION','في المعرض')}</span><h3>SAIF 2026 <span class="trustera-subtitle">/ GSTS</span></h3><p>${t('Presented at SAIF 2026, within the Global Security & Technology Summit (GSTS), Riyadh · November 24–26, 2026.','عُرض المشروع في سيف 2026، ضمن القمة العالمية للأمن والتقنية (GSTS)، الرياض · 24–26 نوفمبر 2026.')}</p><div class="trustera-photos">${gallery(photos)}</div></section>
  <section class="trustera-follow"><span class="trustera-kicker">05 / ${t('KEEP EXPLORING','اكتشفي المزيد')}</span><h3>${t('Follow the project.','تابعي المشروع.')}</h3><div class="trustera-links">${links.map(([url,label])=>`<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join('')}</div></section></div></article>`;
 }
+
+
+// Touch, keyboard and pointer input share the same two-sided card.
+(()=>{
+ const card=document.querySelector('#badge');
+ const rotor=card.querySelector('.badge-flipper');
+ const front=card.querySelector('.badge-front'),back=card.querySelector('.badge-back');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let resetTimer;
+ function resetTilt(){rotor.style.setProperty('--badge-x','0deg');rotor.style.setProperty('--badge-y','0deg');}
+ function flip(){card.classList.remove('badge-intro');clearTimeout(resetTimer);const turned=card.classList.toggle('is-flipped');card.setAttribute('aria-pressed',String(turned));front.setAttribute('aria-hidden',String(turned));back.setAttribute('aria-hidden',String(!turned));resetTilt();}
+ card.addEventListener('click',flip);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+ card.addEventListener('pointermove',e=>{if(reduced.matches||e.pointerType!=='mouse'||card.classList.contains('badge-intro'))return;const r=card.getBoundingClientRect();rotor.style.setProperty('--badge-x',((.5-(e.clientY-r.top)/r.height)*12).toFixed(2)+'deg');rotor.style.setProperty('--badge-y',(((e.clientX-r.left)/r.width-.5)*16).toFixed(2)+'deg');});
+ card.addEventListener('pointerleave',resetTilt);
+ if(!reduced.matches){card.classList.add('badge-intro');resetTimer=setTimeout(()=>card.classList.remove('badge-intro'),3800);}
+})();
