@@ -77,7 +77,7 @@ function renderTrustera(p){
  [t('A scoped integration passport','جواز تكامل محدد النطاق'),t('Show what was tested, the policy version and the result. Changes trigger a need for re-verification.','عرض ما اختُبر وإصدار السياسة والنتيجة، مع بيان الحاجة لإعادة التحقق بعد التغييرات.')]
  ];
  const screens=[['trustera-home',t('Public website','الموقع التعريفي')],['trustera-dashboard',t('Organization workspace','مساحة المؤسسة')],['trustera-verification',t('Policy vs. actual response','السياسة مقابل الاستجابة الفعلية')]];
- const photos=[['trustera-event',t('My participation at SAIF 2026 / GSTS','من مشاركتي في سيف 2026 / GSTS')],['trustera-booth',t('Trustera exhibition booth · S-J6-08','بوث Trustera · S-J6-08')]];
+ const photos=[['trustera-event',t('My participation at SAIF 2026 / GSTS','من مشاركتي في سيف 2026 / GSTS')],['trustera-booth-20261128',t('Trustera exhibition booth · S-J6-08','بوث Trustera · S-J6-08')]];
  const gallery=items=>items.map(([im,title])=>`<figure><button data-image="${im}" data-title="${title}" aria-label="${title} — ${tr('zoom')}"><img src="${asset(im)}" alt="${title}" loading="lazy"><span>${tr('zoom')}</span></button><figcaption>${title}</figcaption></figure>`).join('');
  $('#dialogLabel').textContent=tr('details')+' / Trustera';
  $('#projectContent').innerHTML=`<article class="trustera-case">
